@@ -88,12 +88,15 @@ press Ctrl-C. It needs a valid key, because it raises at startup only when the k
 - **Don't use plain `uv run`** here. It would sync `.venv` to `uv.lock`. Use
   `--no-project --with playwright` for screenshots, and `.venv/bin/python` for everything else.
 - **`gradio_client` needs `download_files=False`.** By default it downloads every gallery
-  image and crashes on the first Google Books 404, or on the 403 for the placeholder below.
+  image and crashes on the first Google Books 404.
 - **The gallery output is a `gr.update` dict**, `{"__type__": "update", "value": [...],
   "visible": ...}`, not a list. When it is hidden, `value` may be missing entirely.
-- **Missing placeholder cover.** `cover-not-found.jpg` (the `COVER_NOT_FOUND` default)
-  doesn't exist in the repo. Gradio returns 403 for it, so the 166 books without a
-  thumbnail show a broken image. This is a real app bug, and the driver doesn't hide it.
+- **The placeholder cover is served from Gradio's cache.** The 166 books without a
+  thumbnail use `book_recommender/assets/cover-not-found.png`. Gradio copies it into
+  its cache, so a hand-built `/gradio_api/file=<repo path>` URL returns 403 even though
+  the page shows the image fine. Check placeholders with `shot`, not `curl`. To
+  reproduce one, search "Sauron Rings of Power hobbit Bilbo Baggins Frodo": the first
+  result, The Lord of the Rings, has no thumbnail.
 - **Don't wait for `networkidle` after a search.** Gradio's queue keeps a streaming
   request open, so screenshots taken at "idle" show empty cover tiles. The driver waits
   until every `#book-gallery img` reports `complete`.
@@ -107,7 +110,7 @@ press Ctrl-C. It needs a valid key, because it raises at startup only when the k
 | Symptom | Fix |
 |---|---|
 | Live search shows "We couldn't search the shelves…", and `run/server.log` has `openai.AuthenticationError ... 401 invalid_api_key` | The key in `.env` is wrong or revoked. Put a valid one in `.env`, then `stop` and `start` again. Meanwhile, use `--offline`. |
-| `httpx.HTTPStatusError: 404 ... books.google.com` or `403 ... cover-not-found.jpg` from `query` | Create the client with `download_files=False` (the driver already does). |
+| `httpx.HTTPStatusError: 404 ... books.google.com` from `query` | Create the client with `download_files=False` (the driver already does). |
 | `AttributeError: 'str' object has no attribute 'get'` while parsing the gallery | You iterated the `gr.update` dict. Read `gallery["value"]`. |
 | `.venv/bin/mypy: bad interpreter` | `.venv/bin/python -m mypy book_recommender` |
 | `already started (pid N)` | `.venv/bin/python $D stop`. If that pid is gone, the stale pid file is removed anyway. |

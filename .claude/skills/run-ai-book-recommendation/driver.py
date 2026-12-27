@@ -147,7 +147,7 @@ def query(text: str, category: str, tone: str, port: int) -> None:
     from gradio_client import Client
 
     # download_files=False: otherwise the client fetches every cover URL and dies on the
-    # first Google Books 404 or on the 403 for the missing cover-not-found.jpg placeholder.
+    # first cover URL that Google Books answers with a 404.
     client = Client(f"http://127.0.0.1:{port}/", verbose=False, download_files=False)
     gallery, status, _empty = client.predict(text, category, tone, api_name="/recommend_books")
     print(status)
