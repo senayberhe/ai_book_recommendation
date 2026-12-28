@@ -11,11 +11,15 @@ import pandas as pd
 GalleryItem = tuple[str, str]
 
 
-def format_authors(raw_authors: str) -> str:
+def format_authors(raw_authors: object) -> str:
     """Format a semicolon-separated author string for display.
 
     ``"A"`` -> ``"A"``; ``"A;B"`` -> ``"A and B"``; ``"A;B;C"`` -> ``"A, B, and C"``.
+    Missing values (NaN or None) become ``"Unknown Author"``.
     """
+    # Check before str(): str(NaN) is the text "nan", which would show as an author.
+    if raw_authors is None or (isinstance(raw_authors, float) and pd.isna(raw_authors)):
+        return "Unknown Author"
     authors = [a.strip() for a in str(raw_authors).split(";") if a.strip()]
     if not authors:
         return "Unknown Author"
