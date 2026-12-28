@@ -63,3 +63,14 @@ def test_recommendations_to_gallery_shape() -> None:
     assert len(items) == 2
     assert items[0][0] == "img1"
     assert "A" in items[0][1]
+
+
+def test_format_authors_missing_is_unknown() -> None:
+    """Regression: a missing author (NaN from the CSV) was displayed as "nan"."""
+    assert format_authors(float("nan")) == "Unknown Author"
+    assert format_authors(None) == "Unknown Author"
+
+
+def test_build_caption_with_missing_author() -> None:
+    row = pd.Series({"title": "Out of this World", "authors": float("nan"), "description": "D"})
+    assert "by Unknown Author" in build_caption(row)

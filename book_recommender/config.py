@@ -13,6 +13,8 @@ from pathlib import Path
 
 # Project root = the directory that contains this package.
 ROOT_DIR = Path(__file__).resolve().parent.parent
+# Static files shipped inside the package (so Docker and Spaces include them).
+ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 
 # Emotional tones offered in the UI mapped to the emotion columns in the
 # dataset. Each value is a column produced by the sentiment-analysis notebook.
@@ -49,7 +51,7 @@ class Settings:
             initial_top_k=int(os.getenv("INITIAL_TOP_K", "50")),
             final_top_k=int(os.getenv("FINAL_TOP_K", "16")),
             tone_weight=float(os.getenv("TONE_WEIGHT", "0.5")),
-            cover_not_found=os.getenv("COVER_NOT_FOUND", "cover-not-found.jpg"),
+            cover_not_found=os.getenv("COVER_NOT_FOUND", str(ASSETS_DIR / "cover-not-found.png")),
         )
 
 

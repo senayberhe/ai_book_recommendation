@@ -15,6 +15,10 @@ os.environ.setdefault("PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION", "python")
 
 from dotenv import load_dotenv  # noqa: E402
 
+# Load .env before importing book_recommender: its settings are read from the
+# environment once, at import time, so loading later would ignore .env values.
+load_dotenv()
+
 from book_recommender.data import load_books  # noqa: E402
 from book_recommender.recommender import BookRecommender  # noqa: E402
 from book_recommender.ui import (  # noqa: E402
@@ -30,8 +34,6 @@ logger = logging.getLogger("book_recommender")
 
 def create_app():
     """Build the Gradio dashboard with a fully initialised recommender."""
-    load_dotenv()
-
     if not os.getenv("OPENAI_API_KEY"):
         raise RuntimeError(
             "OPENAI_API_KEY is not set. Copy .env.example to .env and add your key, "

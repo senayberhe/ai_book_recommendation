@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pandas as pd
 
 from book_recommender.data import create_documents, prepare_books
@@ -36,3 +38,10 @@ def test_create_documents_carries_metadata(sample_books: pd.DataFrame) -> None:
     assert first.metadata["isbn13"] == "111"
     assert first.metadata["title"] == "Hopeful Dawn"
     assert first.metadata["category"] == "Fiction"
+
+
+def test_missing_thumbnail_uses_bundled_cover_file(sample_books: pd.DataFrame) -> None:
+    """Regression: the default fallback cover pointed at a file that did not exist."""
+    books = prepare_books(sample_books)
+    fallback = books.loc[books["thumbnail"].isna(), "large_thumbnail"].iloc[0]
+    assert Path(fallback).is_file()
